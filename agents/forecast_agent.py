@@ -1,3 +1,7 @@
+import time
+
+from utils.logger import AgentLogger
+
 import os
 import joblib
 import hopsworks
@@ -68,6 +72,7 @@ class ForecastAgent:
 
         self.models = {}
         self.scalers = {}
+        self.logger = AgentLogger()
 
 ###########################################################
 # Connect to Hopsworks
@@ -80,6 +85,7 @@ class ForecastAgent:
         self.project = hopsworks.login()
 
         self.fs = self.project.get_feature_store()
+        self.logger.connect()
 
         print("Connected Successfully.")
 
@@ -133,7 +139,12 @@ class ForecastAgent:
 
         current_time = pd.Timestamp.utcnow()
 
+        print("\nForecast dictionary received:")
+        print(forecast)
+
         rows = []
+
+    
 
         for metric, prediction in forecast.items():
 
@@ -150,6 +161,9 @@ class ForecastAgent:
             })
 
         forecast_df = pd.DataFrame(rows)
+
+        print("\nForecast DataFrame:")
+        print(forecast_df)
 
         print("\nUploading Forecasts...")
 
@@ -224,6 +238,8 @@ class ForecastAgent:
 
     def run(self):
 
+        start_time = time.time()
+
         print("\nLoading latest weather data...")
 
         latest_data = self.load_latest_features()
@@ -250,6 +266,21 @@ class ForecastAgent:
         self.save_forecast(forecast)
 
         print("\nForecast completed.")
+
+        execution_time = time.time() - start_time
+
+
+        self.logger.log(
+
+        agent_name="Forecast",
+
+        status="Success",
+
+        execution_time=round(execution_time, 2),
+
+        message=f"Predicted {len(forecast)} metrics"
+
+    )
 
         return forecast
 ###########################################################

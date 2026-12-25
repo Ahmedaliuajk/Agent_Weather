@@ -1,3 +1,7 @@
+import time
+
+from utils.logger import AgentLogger
+
 from agents.thresholds import *
 
 
@@ -6,6 +10,10 @@ class AlertAgent:
     def __init__(self):
 
         self.alerts = []
+
+        self.logger = AgentLogger()
+
+        self.logger.connect()
 
     ############################################################
     # Check Temperature
@@ -107,6 +115,8 @@ class AlertAgent:
 
     def run(self, forecast):
 
+        start_time = time.time()
+
         self.alerts = []
 
         self.check_temperature(forecast)
@@ -120,6 +130,31 @@ class AlertAgent:
         self.check_rain(forecast)
 
         self.check_wind(forecast)
+
+        execution_time = time.time() - start_time
+
+
+# Save Alerts
+
+
+        self.logger.save_alerts(
+        self.alerts
+)
+
+# Save Log
+
+
+        self.logger.log(
+
+            agent_name="Alert",
+
+            status="Success",
+
+            execution_time=round(execution_time, 2),
+
+            message=f"Generated {len(self.alerts)} alerts"
+
+        )
 
         return self.alerts
 

@@ -1,3 +1,8 @@
+import time
+
+from utils.logger import AgentLogger
+
+
 import hopsworks
 import pandas as pd
 
@@ -23,6 +28,7 @@ class DriftAgent:
     def __init__(self):
         self.project = None
         self.fs = None
+        self.logger = AgentLogger()
 
     ###########################################################
     # Connect to Hopsworks
@@ -35,6 +41,8 @@ class DriftAgent:
         self.project = hopsworks.login()
 
         self.fs = self.project.get_feature_store()
+
+        self.logger.connect()
 
         print("Connected Successfully.")
 
@@ -192,6 +200,8 @@ class DriftAgent:
 
     def run(self):
 
+        start_time = time.time()
+
         print("\nLoading historical data...")
 
         reference = self.load_reference_data()
@@ -217,6 +227,30 @@ class DriftAgent:
         print("\nSaving drift results...")
 
         self.save_drift_results(drift)
+
+        execution_time = time.time() - start_time
+
+        drift_count = sum(
+
+            1
+
+            for result in drift.values()
+
+            if result["drift"]
+
+        )
+
+        self.logger.log(
+
+            agent_name="Drift",
+
+            status="Success",
+
+            execution_time=round(execution_time, 2),
+
+            message=f"Checked {len(drift)} features, detected {drift_count} drift(s)"
+
+        )
 
         return drift
 

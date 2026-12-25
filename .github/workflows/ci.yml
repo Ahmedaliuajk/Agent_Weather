@@ -1,0 +1,48 @@
+name: AgentWeather CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+
+  repository-check:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Display Project Information
+        run: |
+          echo "=================================="
+          echo " AgentWeather CI Pipeline"
+          echo "=================================="
+          echo "Repository checked successfully."
+
+      - name: Show Repository Structure
+        run: ls -R
+
+      - name: Verify Important Files
+        run: |
+          test -f README.md
+          test -f requirements.txt
+          test -f graph/main.py
+          test -f graph/graph.py
+          test -f dashboard/app.py
+          test -f agents/forecast_agent.py
+          test -f agents/alert_agent.py
+          test -f agents/weather_report_agent.py
+          test -f agents/drift_agent.py
+
+      - name: CI Passed
+        run: echo "All required project files are present."

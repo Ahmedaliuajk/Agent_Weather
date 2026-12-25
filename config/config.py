@@ -14,15 +14,26 @@ CITY = os.getenv("CITY")
 
 PROJECT_NAME = "AgentWeather"
 
+# Raw Weather Feature Group
 FEATURE_GROUP_NAME = "weather_features"
 FEATURE_GROUP_VERSION = 1
 
-MODEL_NAME = "lstm_model"
-
+# Forecast Feature Group
 FORECAST_FEATURE_GROUP = "weather_forecasts"
-
 FORECAST_VERSION = 1
 
+# Drift Feature Group
 DRIFT_FEATURE_GROUP = "weather_drift"
-
 DRIFT_VERSION = 1
+
+# Agent Logs Feature Group
+AGENT_LOGS_FEATURE_GROUP = "agent_logs"
+AGENT_LOGS_VERSION = 1
+
+# Alerts Feature Group
+ALERTS_FEATURE_GROUP = "weather_alerts"
+ALERTS_VERSION = 1
+
+# Reports Feature Group
+REPORTS_FEATURE_GROUP = "weather_reports"
+REPORTS_VERSION = 1

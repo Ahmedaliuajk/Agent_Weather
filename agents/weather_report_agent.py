@@ -1,3 +1,8 @@
+
+import time
+
+from utils.logger import AgentLogger
+
 from groq import Groq
 
 from config.config import GROQ_API_KEY
@@ -11,11 +16,19 @@ class WeatherReportAgent:
             api_key=GROQ_API_KEY
         )
 
+        self.logger = AgentLogger()
+
+        self.logger.connect()
+
     ##############################################################
     # Generate Weather Report
     ##############################################################
 
     def generate_report(self, forecast, alerts):
+
+
+
+        start_time = time.time()
 
         prompt = f"""
 You are an expert AI Weather Assistant.
@@ -70,7 +83,29 @@ Instructions:
 
         report = response.choices[0].message.content
 
+    
+
+        self.logger.save_report(
+            report
+        )
+
+        execution_time = time.time() - start_time
+
+        self.logger.log(
+
+            agent_name="Weather Report",
+
+            status="Success",
+
+            execution_time=round(execution_time, 2),
+
+            message="Generated weather report"
+
+        )
+
         return report
+
+        
 
 
 ##############################################################
